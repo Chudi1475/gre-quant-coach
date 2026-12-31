@@ -267,7 +267,7 @@
         });
         actions.appendChild(submit);
         const skip = r.el("button", "ghost-btn", "Skip");
-        skip.addEventListener("click", () => { if (!submitted[idx]) { answers[idx] = null; doSubmitPractice(submit); } });
+        skip.addEventListener("click", () => { if (!submitted[idx]) doSubmitPractice(submit, true); });
         if (!submitted[idx]) actions.appendChild(skip);
       } else {
         if (idx > 0) { const prev = r.el("button", "ghost-btn", "← Prev"); prev.addEventListener("click", () => { saveCurrent(); idx--; render(); }); actions.appendChild(prev); }
@@ -294,9 +294,9 @@
       }
     }
 
-    function doSubmitPractice(submitBtn) {
+    function doSubmitPractice(submitBtn, skipped) {
       const p = problems[idx];
-      answers[idx] = current.get();
+      answers[idx] = skipped ? null : current.get();
       times[idx] += (Date.now() - qStart) / 1000;
       const ok = grade(p, answers[idx]);
       submitted[idx] = true; correctFlags[idx] = ok;
