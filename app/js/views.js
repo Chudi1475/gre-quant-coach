@@ -50,7 +50,7 @@
       if (!problems.length) { mount.innerHTML = "<div class='banner warn'>The coach returned no problems. Try again.</div>"; return; }
       GRE.quiz.create(mount, problems, {
         mode: cfg.mode, sectionSeconds: cfg.sectionSeconds,
-        title: cfg.title, subtitle: cfg.subtitle, onFinish: cfg.onFinish
+        title: cfg.title, subtitle: cfg.subtitle, onFinish: cfg.onFinish, logSession: cfg.logSession
       });
     } catch (e) {
       clearInterval(timer);
@@ -471,6 +471,7 @@
           coverage: "Cover all four content areas (Arithmetic, Algebra, Geometry, Data Analysis) and include at least 2 Quantitative Comparison, 1 select-all-that-apply, and 1 Numeric Entry. Use a beginner-friendly mix: mostly EASY with a few MEDIUM, and NO hard items.",
           intro: "Generate a gentle placement quiz to gauge a cold-start learner's current level: 12 questions, easy-to-medium, all four areas, all four question types." }),
         mode: "exam", title: "Quick placement", subtitle: "12 questions · untimed · find your level",
+        logSession: false, // onFinish logs the single "placement" entry
         onFinish: (res, m) => {
           const rd = GRE.store.readiness();
           const stats = GRE.store.areaStats();

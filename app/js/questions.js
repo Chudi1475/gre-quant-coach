@@ -361,14 +361,14 @@
       clearInterval(sectionTimer); clearInterval(qClock);
       gradeAll();
       const res = results();
-      GRE.store.logSession(mode === "exam" ? "section" : "drill", opts.title || "", N, res.correct);
+      if (opts.logSession !== false) GRE.store.logSession(mode === "exam" ? "section" : "drill", opts.title || "", N, res.correct);
       if (opts.onFinish) opts.onFinish(res, mount);
     }
     function finishPractice() {
       if (finished) return; finished = true;
       clearInterval(qClock);
       const res = results();
-      GRE.store.logSession("drill", opts.title || "", N, res.correct);
+      if (opts.logSession !== false) GRE.store.logSession("drill", opts.title || "", N, res.correct);
       if (opts.onFinish) opts.onFinish(res, mount);
     }
 
