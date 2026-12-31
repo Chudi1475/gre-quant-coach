@@ -6,6 +6,7 @@
   let acc = null;          // accumulated value
   let pendingOp = null;    // '+','-','*','/'
   let waiting = false;     // next digit starts a fresh entry
+  let fresh = false;       // display holds a result (√, MR): next digit replaces it but it still counts as the operand
   let memory = 0;
   let errored = false;
 
@@ -26,17 +27,17 @@
     const m = $mem(); if (m) m.textContent = memory !== 0 ? "M  " + fmt(memory) : "";
   }
 
-  function clearAll() { display = "0"; acc = null; pendingOp = null; waiting = false; errored = false; }
+  function clearAll() { display = "0"; acc = null; pendingOp = null; waiting = false; fresh = false; errored = false; }
   function curVal() { return parseFloat(display) || 0; }
 
   function inputDigit(d) {
     if (errored) clearAll();
-    if (waiting) { display = d; waiting = false; }
+    if (waiting || fresh) { display = d; waiting = false; fresh = false; }
     else display = (display === "0") ? d : (display.length < 16 ? display + d : display);
   }
   function inputDot() {
     if (errored) clearAll();
-    if (waiting) { display = "0."; waiting = false; return; }
+    if (waiting || fresh) { display = "0."; waiting = false; fresh = false; return; }
     if (!display.includes(".")) display += ".";
   }
   function apply(a, op, b) {
@@ -85,10 +86,10 @@
     }
     else if (k === "sqrt") {
       const v = curVal();
-      if (v < 0) { errored = true; } else { display = fmt(Math.sqrt(v)); waiting = false; }
+      if (v < 0) { errored = true; } else { display = fmt(Math.sqrt(v)); waiting = false; fresh = true; }
     }
     else if (k === "MC") memory = 0;
-    else if (k === "MR") { display = fmt(memory); waiting = false; errored = false; }
+    else if (k === "MR") { display = fmt(memory); waiting = false; fresh = true; errored = false; }
     else if (k === "M+") memory += curVal();
     else if (k === "M-") memory -= curVal();
     render();
