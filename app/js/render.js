@@ -13,7 +13,7 @@
   function math(escaped) {
     return escaped
       .replace(/\bsqrt\(/gi, "√(")
-      .replace(/\^(-?\d)/g, (m, d) => d.split("").map(c => SUP[c] || ("^" + c)).join(""))
+      .replace(/\^(-?\d+)/g, (m, d) => d.split("").map(c => SUP[c] || ("^" + c)).join(""))
       .replace(/\*/g, "×");
   }
 
