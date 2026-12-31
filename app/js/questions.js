@@ -36,19 +36,32 @@
     if (pct && !isNaN(val)) val = val / 100;
     return val;
   }
-  function numEqual(a, b) {
+  // Half a unit in the last decimal place a key is written to ("12.35" -> 0.005,
+  // "37.5%" -> 0.0005). null when the key has no decimal digits (integers, fractions).
+  function halfUnit(s) {
+    let x = String(s == null ? "" : s).trim().replace(/[$,\s]/g, "");
+    let scale = 1;
+    if (x.endsWith("%")) { scale = 0.01; x = x.slice(0, -1); }
+    const m = x.match(/^-?\d*\.(\d+)$/);
+    return m ? 0.5 * Math.pow(10, -m[1].length) * scale : null;
+  }
+  // keyStr (optional) is the key as written; it caps the tolerance so a wrong
+  // last digit (12.36 for a key of 12.35) is not accepted.
+  function numEqual(a, b, keyStr) {
     if (isNaN(a) || isNaN(b)) return false;
-    const tol = Number.isInteger(b) ? 1e-6 : Math.max(1e-3, Math.abs(b) * 1e-3);
-    return Math.abs(a - b) <= tol;
+    let tol = Number.isInteger(b) ? 1e-6 : Math.max(1e-3, Math.abs(b) * 1e-3);
+    const h = halfUnit(keyStr);
+    if (h != null) tol = Math.min(tol, h);
+    return Math.abs(a - b) <= tol + 1e-12;
   }
 
   function gradeNumeric(problem, str) {
     const target = parseNum(problem.numericAnswer);
     const u = parseNum(str);
-    if (numEqual(u, target)) return true;
+    if (numEqual(u, target, problem.numericAnswer)) return true;
     const norm = String(str).trim().replace(/\s+/g, "");
     for (const a of (problem.acceptedAnswers || [])) {
-      if (numEqual(u, parseNum(a))) return true;
+      if (numEqual(u, parseNum(a), a)) return true;
       if (norm && norm === String(a).trim().replace(/\s+/g, "")) return true;
     }
     return false;
